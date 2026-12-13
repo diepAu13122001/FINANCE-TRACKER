@@ -39,7 +39,18 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       APP_JWT_SECRET:             ${JWT_SECRET}
       APP_JWT_EXPIRATION_MS:      900000
+      GEMINI_API_KEY:             ${GEMINI_API_KEY:-}
       SPRING_PROFILES_ACTIVE:     prod
+      # CORS: domain FE được phép gọi API (phân tách bằng dấu phẩy). Không dùng "*".
+      APP_CORS_ORIGINS:           ${APP_CORS_ORIGINS:-http://localhost}
+      # payOS — để trống nếu chưa dùng thanh toán thật
+      PAYOS_CLIENT_ID:            ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY:              ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY:         ${PAYOS_CHECKSUM_KEY:-}
+      PAYOS_RETURN_URL:           ${PAYOS_RETURN_URL:-http://localhost/payment/success}
+      PAYOS_CANCEL_URL:           ${PAYOS_CANCEL_URL:-http://localhost/payment/cancel}
+      # Chỉ bật true khi test local (giả lập thanh toán). Production luôn false.
+      PAYMENT_SIMULATE:           ${PAYMENT_SIMULATE:-false}
     ports:
       - "8080:8080"
     healthcheck:
