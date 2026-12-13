@@ -40,16 +40,20 @@ services:
       APP_JWT_SECRET:             ${JWT_SECRET}
       APP_JWT_EXPIRATION_MS:      900000
       GEMINI_API_KEY:             ${GEMINI_API_KEY:-}
-      SPRING_PROFILES_ACTIVE:     prod
+      # prod khi deploy. Muốn test giả lập thanh toán trên máy: SPRING_PROFILES_ACTIVE=dev
+      # (backend từ chối khởi động nếu prod + PAYMENT_SIMULATE=true).
+      SPRING_PROFILES_ACTIVE:     ${SPRING_PROFILES_ACTIVE:-prod}
       # CORS: domain FE được phép gọi API (phân tách bằng dấu phẩy). Không dùng "*".
-      APP_CORS_ORIGINS:           ${APP_CORS_ORIGINS:-http://localhost}
-      # payOS — để trống nếu chưa dùng thanh toán thật
+      # Bắt buộc khai báo — không tự rơi về localhost khi deploy.
+      APP_CORS_ORIGINS:           "${APP_CORS_ORIGINS:?Dat APP_CORS_ORIGINS trong .env, vd. https://app.example.vn hoac http://localhost khi chay local}"
+      # payOS — để trống nếu chưa dùng thanh toán thật. Khi đã cấu hình payOS ở prod,
+      # PAYOS_RETURN_URL / PAYOS_CANCEL_URL phải là domain FE thật (backend kiểm tra lúc khởi động).
       PAYOS_CLIENT_ID:            ${PAYOS_CLIENT_ID:-}
       PAYOS_API_KEY:              ${PAYOS_API_KEY:-}
       PAYOS_CHECKSUM_KEY:         ${PAYOS_CHECKSUM_KEY:-}
       PAYOS_RETURN_URL:           ${PAYOS_RETURN_URL:-http://localhost/payment/success}
       PAYOS_CANCEL_URL:           ${PAYOS_CANCEL_URL:-http://localhost/payment/cancel}
-      # Chỉ bật true khi test local (giả lập thanh toán). Production luôn false.
+      # Chỉ bật true khi test local với profile khác prod. Production luôn false.
       PAYMENT_SIMULATE:           ${PAYMENT_SIMULATE:-false}
     ports:
       - "8080:8080"
