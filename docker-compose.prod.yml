@@ -1,0 +1,50 @@
+# Chạy trên server thật, chồng lên docker-compose.yml. Cần Docker Compose >= 2.24.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Hướng dẫn: planer/AWS_DEPLOY.md
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  postgres:
+    ports: !reset []          # không mở DB ra Internet
+    logging: *logging
+
+  backend:
+    ports: !reset []          # chỉ đi qua Caddy
+    mem_limit: 1g
+    logging: *logging
+    environment:
+      JAVA_TOOL_OPTIONS:      "-XX:MaxRAMPercentage=60"
+      SPRING_PROFILES_ACTIVE: prod
+      PAYMENT_SIMULATE:       "false"
+      APP_BACKEND_URL:        "https://${DOMAIN:?Dat DOMAIN trong .env, vd. app.example.vn}"
+      APP_FRONTEND_URL:       "https://${DOMAIN}"
+      PAYOS_RETURN_URL:       "https://${DOMAIN}/payment/success"
+      PAYOS_CANCEL_URL:       "https://${DOMAIN}/payment/cancel"
+
+  frontend:
+    ports: !reset []
+    logging: *logging
+    build:
+      args:
+        VITE_API_URL: "https://${DOMAIN}"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: ft_caddy
+    restart: unless-stopped
+    depends_on: [backend, frontend]
+    environment:
+      DOMAIN: "${DOMAIN}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # giữ chứng chỉ HTTPS
+    logging: *logging
+
+volumes:
+  caddy_data:
