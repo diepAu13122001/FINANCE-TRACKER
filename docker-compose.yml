@@ -40,6 +40,18 @@ services:
       APP_JWT_SECRET:             ${JWT_SECRET}
       APP_JWT_EXPIRATION_MS:      900000
       GEMINI_API_KEY:             ${GEMINI_API_KEY:-}
+      GEMINI_MODEL:               ${GEMINI_MODEL:-gemini-2.5-flash}
+      # Đăng nhập mạng xã hội (để trống = tắt). Xem planer/OAUTH_SETUP.md
+      APP_BACKEND_URL:            ${APP_BACKEND_URL:-http://localhost:8080}
+      APP_FRONTEND_URL:           ${APP_FRONTEND_URL:-http://localhost}
+      GOOGLE_CLIENT_ID:           ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET:       ${GOOGLE_CLIENT_SECRET:-}
+      FACEBOOK_APP_ID:            ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET:        ${FACEBOOK_APP_SECRET:-}
+      APPLE_CLIENT_ID:            ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID:              ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID:               ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY:          ${APPLE_PRIVATE_KEY:-}
       # prod khi deploy. Muốn test giả lập thanh toán trên máy: SPRING_PROFILES_ACTIVE=dev
       # (backend từ chối khởi động nếu prod + PAYMENT_SIMULATE=true).
       SPRING_PROFILES_ACTIVE:     ${SPRING_PROFILES_ACTIVE:-prod}
